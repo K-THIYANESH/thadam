@@ -47,7 +47,7 @@ class Settings(BaseSettings):
 
     # Optional model & external integration settings
     visual_model_path: str = ""
-    visual_hf_model: str = ""
+    visual_hf_model: str = "Ateeqq/ai-vs-human-image-detector"
     audio_model_path: str = ""
     whisper_model: str = ""
     c2pa_trust_store: str = ""

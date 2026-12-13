@@ -17,7 +17,14 @@ const STAGES = [
 ];
 
 function mapOverallResult(detail: any): { label: string; tone: 'green' | 'amber' | 'red' | 'gray'; summary: string } {
-  const verdict = (detail?.verdict || detail?.assessment || '').toUpperCase();
+  const agentRuns: any[] = Array.isArray(detail?.agents)
+    ? detail.agents
+    : Array.isArray(detail?.agent_executions)
+      ? detail.agent_executions
+      : [];
+  const visualRun = agentRuns.find((a: any) => (a.agent_name || '').toLowerCase().includes('visual'));
+  const visualResult = (visualRun?.findings?.result || '').toUpperCase();
+  const verdict = (detail?.verdict || detail?.assessment || visualResult || '').toUpperCase();
   const status = (detail?.status || '').toUpperCase();
 
   if (['QUEUED', 'PENDING', 'RUNNING', 'IN_PROGRESS'].includes(status)) {
@@ -27,7 +34,7 @@ function mapOverallResult(detail: any): { label: string; tone: 'green' | 'amber'
       summary: 'THADAM is currently examining your submitted content. You can leave this page and return later.',
     };
   }
-  if (verdict.includes('AUTHENTIC') || verdict.includes('LIKELY_REAL') || verdict.includes('SUPPORTED')) {
+  if (verdict.includes('AUTHENTIC') || verdict.includes('LIKELY_REAL') || verdict.includes('SUPPORTED') || verdict.includes('NO_MANIPULATION_DETECTED')) {
     return {
       label: 'Evidence supports authenticity.',
       tone: 'green',
@@ -232,15 +239,20 @@ export function InvestigationResultsView({ investigationId, onBack }: Investigat
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {agentRuns.map((run: any) => {
               const failed = (run.status || '').toUpperCase() === 'FAILED';
+              const interp = run.findings?.interpretation;
               return (
                 <div key={run.id || run.agent_name} className="card-muted" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                   <div>
                     <div style={{ fontWeight: 600 }}>{friendlyAgentName(run.agent_name)}</div>
-                    {failed && (
+                    {failed ? (
                       <div style={{ fontSize: '0.85rem', color: 'var(--danger)' }}>
                         This check could not be completed.
                       </div>
-                    )}
+                    ) : interp ? (
+                      <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                        {interp}
+                      </div>
+                    ) : null}
                   </div>
                   <span className={`badge badge-${failed ? 'red' : 'green'}`}>
                     {failed ? 'Unavailable' : 'Checked'}
@@ -326,7 +338,7 @@ export function InvestigationResultsView({ investigationId, onBack }: Investigat
           onClick={() => setShowAdvanced(!showAdvanced)}
           style={{ width: '100%', justifyContent: 'space-between' }}
         >
-          <span>Advanced Details (Technical & Forensic Metadata)</span>
+          <span>Technical Details (Model Scores, Forensic Trace & Metadata)</span>
           {showAdvanced ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
         </button>
         {showAdvanced && (

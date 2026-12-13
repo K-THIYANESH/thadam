@@ -175,6 +175,28 @@ def get_runtime_dependencies() -> dict[str, Any]:
     }
 
 
+_VISUAL_PIPELINE_CACHE: dict[str, Any] = {}
+_AI_LABEL_TOKENS = ("artificial", "ai", "fake", "synthetic", "deepfake", "generated", "manipulated")
+
+
+def _extract_ai_probability(predictions: list[dict[str, Any]]) -> float | None:
+    if not predictions:
+        return None
+    ai_scores = [
+        float(p.get("score", 0.0))
+        for p in predictions
+        if any(tok in str(p.get("label", "")).lower() for tok in _AI_LABEL_TOKENS)
+    ]
+    if ai_scores:
+        return round(min(1.0, max(ai_scores)), 4)
+    # If only real/human labels are present, invert the top real score
+    top_label = str(predictions[0].get("label", "")).lower()
+    top_score = float(predictions[0].get("score", 0.0))
+    if any(tok in top_label for tok in ("real", "human", "authentic", "natural", "original")):
+        return round(max(0.0, 1.0 - top_score), 4)
+    return round(top_score, 4)
+
+
 def run_visual_classifier_adapter(image_paths: list[Path]) -> dict[str, Any]:
     """Execute configured pretrained visual deepfake classifier or return MODEL_UNAVAILABLE."""
     model_id = settings.visual_model_path or settings.visual_hf_model
@@ -205,24 +227,39 @@ def run_visual_classifier_adapter(image_paths: list[Path]) -> dict[str, Any]:
         from transformers import pipeline  # type: ignore
 
         device_arg = 0 if device_info["device"] == "cuda" else -1
-        clf = pipeline(
-            "image-classification",
-            model=model_id,
-            device=device_arg,
-        )
+        cache_key = f"{model_id}:{device_arg}"
+        clf = _VISUAL_PIPELINE_CACHE.get(cache_key)
+        if clf is None:
+            clf = pipeline(
+                "image-classification",
+                model=model_id,
+                device=device_arg,
+            )
+            _VISUAL_PIPELINE_CACHE[cache_key] = clf
+
         preds = []
+        ai_probs: list[float] = []
         for img_path in image_paths[:8]:
             with Image.open(img_path) as im:
                 res = clf(im.convert("RGB"))
-            preds.append({"file": img_path.name, "predictions": res[:3]})
+            top_preds = res[:3] if isinstance(res, list) else []
+            ai_prob = _extract_ai_probability(top_preds)
+            if ai_prob is not None:
+                ai_probs.append(ai_prob)
+            preds.append({"file": img_path.name, "predictions": top_preds, "ai_probability": ai_prob})
+
+        avg_ai_prob = round(sum(ai_probs) / len(ai_probs), 4) if ai_probs else None
+        top_pred_label = preds[0]["predictions"][0]["label"] if preds and preds[0]["predictions"] else None
         return {
             "status": "EXECUTED",
             "model_name": model_id,
             "model_version": "transformers-pipeline",
-            "score": preds[0]["predictions"][0]["score"] if preds and preds[0]["predictions"] else None,
+            "score": avg_ai_prob,
+            "predicted_label": top_pred_label,
+            "is_ai_generated": bool(avg_ai_prob is not None and avg_ai_prob >= 0.5),
             "frame_predictions": preds,
             "preprocessing": preprocessing,
-            "confidence_interpretation": "Model score reflects training distribution only; verify independently.",
+            "confidence_interpretation": "Model score reflects probability of AI-generated or manipulated imagery.",
             "limitations": "Deepfake classifiers degrade under heavy recompression and unseen generators.",
         }
     except Exception as exc:

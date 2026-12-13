@@ -354,11 +354,33 @@ def correlate(outputs: list[dict[str, Any]], evidence_rows: list[Any] | None = N
 
     conflicts = detect_conflicting_findings(outputs, evidence_rows)
 
-    summary = f"Claim assessment: {claim}. Media authenticity: {visual}. Provenance: {provenance}. Propagation: {prop}."
-    if missing:
-        summary += " Missing: " + ", ".join(missing) + "."
-    if conflicts:
-        summary += f" Conflicts preserved: {len(conflicts)}."
+    layman_parts: list[str] = []
+    if visual == "LIKELY_SYNTHETIC_OR_MANIPULATED":
+        layman_parts.append("The uploaded media shows strong signs of being AI-generated or edited.")
+    elif visual == "NO_MANIPULATION_DETECTED":
+        layman_parts.append("The uploaded media appears to be real, with no clear signs of AI generation or editing.")
+    elif visual == "INCONCLUSIVE_FORENSIC_SIGNALS":
+        layman_parts.append("The image checks found mixed signals and could not confirm whether the media is real or edited.")
+
+    if claim == "SUPPORTED":
+        layman_parts.append("The text claim matches trusted evidence.")
+    elif claim in {"CONTRADICTED", "MISLEADING", "OUTDATED_CONTEXT"}:
+        layman_parts.append("The text claim does not match trusted evidence and may be misleading.")
+    elif claim == "CONFLICTING_EVIDENCE":
+        layman_parts.append("Sources disagree on the text claim.")
+
+    if provenance == "VALID_PROVENANCE_FOUND":
+        layman_parts.append("Original camera or creator details were verified.")
+
+    if prop == "ELEVATED_INDICATORS":
+        layman_parts.append("This content is spreading unusually fast across accounts.")
+
+    if not layman_parts:
+        layman_parts.append("We could not find enough clear evidence to make a firm call, so a human reviewer should take a look.")
+    elif conflicts:
+        layman_parts.append("Some checks disagreed with each other, so a human review is recommended.")
+
+    summary = " ".join(layman_parts)
 
     recommendation = (
         "FACT_CHECK_ESCALATION"
