@@ -12,7 +12,7 @@ from ..core.config import get_settings
 from ..core.database import get_db
 from ..core.models import Investigation, InvestigationMedia, MediaAsset, User
 from ..core.security import can_access_investigation, log_security_event, require_permission, uid
-from ..services.ssrf import SSRFBlockedError, safe_fetch_url
+from ..services.ssrf import SSRFBlockedError, extract_webpage_metadata, safe_fetch_url
 from ..services.storage import (
     generate_thumbnail,
     get_storage,
@@ -139,7 +139,7 @@ def fetch_url_media(
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"Failed to fetch remote media safely: {str(exc)[:200]}")
 
     inferred_name = body.filename_hint or Path(final_url.split("?")[0]).name or "remote_media.bin"
-    return _store_media_bytes(
+    stored = _store_media_bytes(
         db=db,
         user=user,
         data=data,
@@ -148,6 +148,9 @@ def fetch_url_media(
         source_url=final_url,
         ip=client_ip(request),
     )
+    if content_type == "text/html":
+        stored["webpage_metadata"] = extract_webpage_metadata(data, final_url)
+    return stored
 
 
 @router.get("/api/v1/media")

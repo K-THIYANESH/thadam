@@ -10,6 +10,14 @@ This distribution is a working research/demo product, not a validated production
 
 The local evidence corpus is explicitly marked as synthetic training/demo fixture material. Scenario-specific fixture evidence is isolated to its scenario and never represented as an independently verified real-world source. It is not a real source for adjudicating current events. Manual evidence must be independently verified by a human analyst. Synthetic scenario ground truth is isolated under `data/evaluation/` and is not passed to inference agents.
 
+## Active AI Models & Layman-First UI
+
+- **AI Image Detection (`Visual Forensics`)**: Configured with `Ateeqq/ai-vs-human-image-detector` by default (cached in-memory via `transformers` + `torch`), alongside deterministic EXIF/ELA/noise/copy-move checks.
+- **NLI Claim Verification (`Claim Verification`)**: Uses `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` to score entailment, contradiction, and neutral stance against retrieved evidence while preserving `CONFLICTING_EVIDENCE` and `INSUFFICIENT_EVIDENCE`.
+- **Safe URL & Provenance Inspection**: `ssrf.py` provides `extract_webpage_metadata` for safe HTML title/author/date/media extraction, paired with C2PA/JUMBF/XMP inspection in `Media Provenance`.
+- **Plain-Language Results + Technical Details Dropdown**: The main UI presents clear, everyday-language verdicts and summaries, while raw model scores, forensic metrics, and full agent traces are grouped inside the **Technical Details** dropdown.
+- See [SETUP_GUIDE.md](SETUP_GUIDE.md) for step-by-step setup and [MODEL_PROMPTS.txt](MODEL_PROMPTS.txt) for modality upgrade prompts.
+
 ## Architecture
 
 - `frontend/`: React + TypeScript + Vite dashboard.

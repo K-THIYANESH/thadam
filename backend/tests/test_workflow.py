@@ -51,7 +51,7 @@ def test_investigation_persists_report_and_agent_runs(client, investigator_heade
     assert d["status"] == "COMPLETED"
     assert len(d["agents"]) >= 6
     assert len(d["reports"]) == 1
-    assert d["media_assessment"] == "MODEL_UNAVAILABLE"
+    assert d["media_assessment"] == "INCONCLUSIVE_FORENSIC_SIGNALS"
     assert d["reports"][0]["version"] == 1
 
 
@@ -93,7 +93,7 @@ def test_seeded_claim_evidence_is_scenario_scoped(client, investigator_headers):
     p = client.get("/api/feed?scenario_id=scenario_02&limit=1", headers=investigator_headers).json()[0]
     d = client.post("/api/investigations", json={"post_id": p["id"]}, headers=investigator_headers).json()
     assert d["claim_verdict"] == "CONTRADICTED"
-    assert d["media_assessment"] == "MODEL_UNAVAILABLE"
+    assert d["media_assessment"] == "INCONCLUSIVE_FORENSIC_SIGNALS"
 
 
 def test_coordinated_fixture_produces_traceable_graph_indicator(client, investigator_headers):
@@ -177,4 +177,4 @@ def test_outdated_footage_claim_verdict_is_separate(client, investigator_headers
     p = client.get("/api/feed?scenario_id=scenario_05&limit=1", headers=investigator_headers).json()[0]
     d = client.post("/api/investigations", json={"post_id": p["id"]}, headers=investigator_headers).json()
     assert d["claim_verdict"] == "OUTDATED_CONTEXT"
-    assert d["media_assessment"] == "MODEL_UNAVAILABLE"
+    assert d["media_assessment"] == "INCONCLUSIVE_FORENSIC_SIGNALS"

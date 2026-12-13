@@ -91,3 +91,61 @@ def safe_fetch_url(
                 return b"".join(chunks), content_type, current_url
 
     raise SSRFBlockedError("Maximum redirect hops exceeded.")
+
+
+def extract_webpage_metadata(html_bytes: bytes, base_url: str) -> dict[str, object]:
+    """Extract title, author, publish date, main text snippet, and embedded image URLs from HTML."""
+    import re
+    from html import unescape
+
+    text = html_bytes[:500_000].decode("utf-8", errors="replace")
+    parsed = urlparse(base_url)
+
+    title_m = re.search(r"<title[^>]*>(.*?)</title>", text, flags=re.I | re.S)
+    title = unescape(re.sub(r"\s+", " ", title_m.group(1))).strip() if title_m else ""
+
+    def _meta(name: str) -> str:
+        m = re.search(
+            rf'<meta[^>]+(?:name|property)=["\']{re.escape(name)}["\'][^>]+content=["\'](.*?)["\']',
+            text,
+            flags=re.I | re.S,
+        )
+        if not m:
+            m = re.search(
+                rf'<meta[^>]+content=["\'](.*?)["\'][^>]+(?:name|property)=["\']{re.escape(name)}["\']',
+                text,
+                flags=re.I | re.S,
+            )
+        return unescape(m.group(1)).strip() if m else ""
+
+    author = _meta("author") or _meta("article:author")
+    published = _meta("article:published_time") or _meta("publish_date") or _meta("date")
+    description = _meta("og:description") or _meta("description")
+    og_image = _meta("og:image")
+
+    # Strip scripts/styles and extract clean text snippet
+    clean = re.sub(r"<(script|style|noscript)[^>]*>.*?</\1>", " ", text, flags=re.I | re.S)
+    clean = re.sub(r"<[^>]+>", " ", clean)
+    clean = unescape(re.sub(r"\s+", " ", clean)).strip()
+
+    img_urls: list[str] = []
+    if og_image:
+        img_urls.append(urljoin(base_url, og_image))
+    for m in re.finditer(r'<img[^>]+src=["\']([^"\']+)["\']', text, flags=re.I):
+        u = urljoin(base_url, m.group(1).strip())
+        if u.startswith(("http://", "https://")) and u not in img_urls:
+            img_urls.append(u)
+        if len(img_urls) >= 5:
+            break
+
+    return {
+        "url": base_url,
+        "domain": parsed.hostname or "",
+        "is_https": parsed.scheme == "https",
+        "title": title,
+        "author": author,
+        "published_date": published,
+        "description": description,
+        "text_excerpt": clean[:1500],
+        "image_urls": img_urls,
+    }

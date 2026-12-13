@@ -364,6 +364,10 @@ def correlate(outputs: list[dict[str, Any]], evidence_rows: list[Any] | None = N
 
     if claim == "SUPPORTED":
         layman_parts.append("The text claim matches trusted evidence.")
+    elif claim == "LIKELY_AI_GENERATED":
+        layman_parts.append("The submitted text shows strong signs of being AI-generated.")
+    elif claim == "LIKELY_HUMAN_WRITTEN":
+        layman_parts.append("The submitted text appears to be human-written.")
     elif claim in {"CONTRADICTED", "MISLEADING", "OUTDATED_CONTEXT"}:
         layman_parts.append("The text claim does not match trusted evidence and may be misleading.")
     elif claim == "CONFLICTING_EVIDENCE":

@@ -31,29 +31,3 @@ Upgrade the Audio Intelligence pipeline in THADAM:
   5. Output a plain-language summary for the main UI (e.g., "This audio shows strong signs of being AI-generated or voice-cloned (91% confidence).") and move spectrogram matrices, sample rates, spectral metrics, and model scores into the Technical Details dropdown.
 
 
-3. WEBSITE (URL) & PROVENANCE VERIFICATION PROMPT
---------------------------------------------------------------------------------
-Upgrade the URL / Website & Media Provenance pipeline in THADAM:
-- Files: backend/app/services/ssrf.py, backend/app/agents/media_provenance.py, backend/app/agents/social_propagation.py
-- Best Working Models & Tools:
-  * Perceptual Hashing & Near-Duplicate Matching: `imagehash` (pHash/dHash) + `sentence-transformers/all-MiniLM-L6-v2` for caption/article similarity
-  * Cryptographic Provenance: C2PA / JUMBF APP11 manifest inspection
-- Implementation Requirements:
-  1. Safely fetch the target URL (preserving SSRF protections in `ssrf.py`), extract page title, author, publish date, main article text, and embedded media URLs.
-  2. Inspect HTTPS/TLS, domain metadata, and cross-check extracted claims against the local fact-check/evidence store.
-  3. Run `Media Provenance` (C2PA/JUMBF + perceptual hash lookup for recycled/out-of-context media) and route extracted images/videos to `Visual Forensics` (`Ateeqq/ai-vs-human-image-detector`).
-  4. Output a plain-language summary for the main UI (e.g., "This article reuses an older image from 2021 with a different caption.") and keep HTTP headers, C2PA manifests, perceptual hashes, and spread-graph data inside the Technical Details dropdown.
-
-
-4. TEXT CLAIM & DISINFORMATION VERIFICATION PROMPT
---------------------------------------------------------------------------------
-Upgrade the Claim Verification pipeline in THADAM:
-- Files: backend/app/agents/claim_verification.py, backend/app/agents/model_registry.py, backend/app/services/engine.py
-- Best Working Models:
-  * Natural Language Inference (NLI) / Stance Detection: `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` (fast, accurate 3-class entailment/contradiction/neutral)
-  * Semantic Evidence Retrieval: `sentence-transformers/all-MiniLM-L6-v2`
-- Implementation Requirements:
-  1. Decompose complex user text into atomic checkable claims and retrieve top-k matching evidence records using `all-MiniLM-L6-v2` embeddings.
-  2. Run `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` on each `(evidence, claim)` pair to score `entailment` (SUPPORTED), `contradiction` (CONTRADICTED), or `neutral`.
-  3. Preserve honest uncertainty: if sources conflict or no relevant evidence exists, return `CONFLICTING_EVIDENCE` or `INSUFFICIENT_EVIDENCE` instead of guessing.
-  4. Output a plain-language verdict and 1-3 simple evidence bullets in the main UI, while placing NLI scores, sub-claim breakdowns, and raw evidence IDs inside the Technical Details dropdown.

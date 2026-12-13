@@ -428,3 +428,98 @@ def run_llm_claim_synthesis(claim_text: str, evidence_items: list[dict[str, Any]
             return {"status": "EXECUTED", "model": settings.llm_model, "synthesis": parsed.model_dump()}
     except Exception as exc:
         return {"status": "ERROR", "model": settings.llm_model, "error": str(exc)[:200]}
+
+
+_NLI_PIPELINE_CACHE: dict[str, Any] = {}
+_DEFAULT_NLI_MODEL = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
+
+
+def run_nli_stance_adapter(premise: str, hypothesis: str, model_id: str = _DEFAULT_NLI_MODEL) -> dict[str, Any]:
+    """Score entailment/contradiction/neutral between an evidence premise and a claim hypothesis."""
+    if not premise.strip() or not hypothesis.strip():
+        return {"status": "SKIPPED", "stance": "neutral", "score": 0.0, "model_name": model_id}
+    try:
+        from transformers import pipeline  # type: ignore
+
+        device_info = get_device_info()
+        device_arg = 0 if device_info["device"] == "cuda" else -1
+        cache_key = f"{model_id}:{device_arg}"
+        nli = _NLI_PIPELINE_CACHE.get(cache_key)
+        if nli is None:
+            nli = pipeline("text-classification", model=model_id, device=device_arg, top_k=None)
+            _NLI_PIPELINE_CACHE[cache_key] = nli
+
+        res = nli({"text": premise[:1000], "text_pair": hypothesis[:500]})
+        scores_list = res[0] if isinstance(res, list) and res and isinstance(res[0], list) else res
+        label_scores = {str(item["label"]).lower(): round(float(item["score"]), 4) for item in scores_list}
+        entail = label_scores.get("entailment", 0.0)
+        contra = label_scores.get("contradiction", 0.0)
+        neut = label_scores.get("neutral", 0.0)
+
+        if entail >= 0.55 and entail > contra:
+            stance = "supports"
+            top_score = entail
+        elif contra >= 0.55 and contra > entail:
+            stance = "contradicts"
+            top_score = contra
+        else:
+            stance = "neutral"
+            top_score = max(neut, entail, contra)
+
+        return {
+            "status": "EXECUTED",
+            "model_name": model_id,
+            "stance": stance,
+            "score": top_score,
+            "scores": {"entailment": entail, "contradiction": contra, "neutral": neut},
+        }
+    except Exception as exc:
+        return {
+            "status": "MODEL_UNAVAILABLE",
+            "model_name": model_id,
+            "stance": "neutral",
+            "score": 0.0,
+            "error": str(exc)[:200],
+        }
+
+
+_AI_TEXT_PIPELINE_CACHE: dict[str, Any] = {}
+_DEFAULT_AI_TEXT_MODEL = "openai-community/roberta-base-openai-detector"
+
+
+def run_ai_text_detector_adapter(text: str, model_id: str = _DEFAULT_AI_TEXT_MODEL) -> dict[str, Any]:
+    """Detect whether a text passage is AI-generated (ChatGPT/LLM) or human-written."""
+    cleaned = (text or "").strip()
+    if len(cleaned) < 20:
+        return {"status": "SKIPPED", "is_ai_generated": None, "ai_probability": None, "model_name": model_id}
+    try:
+        from transformers import pipeline  # type: ignore
+
+        device_info = get_device_info()
+        device_arg = 0 if device_info["device"] == "cuda" else -1
+        cache_key = f"{model_id}:{device_arg}"
+        clf = _AI_TEXT_PIPELINE_CACHE.get(cache_key)
+        if clf is None:
+            clf = pipeline("text-classification", model=model_id, device=device_arg, top_k=None)
+            _AI_TEXT_PIPELINE_CACHE[cache_key] = clf
+
+        res = clf(cleaned[:1500])
+        scores_list = res[0] if isinstance(res, list) and res and isinstance(res[0], list) else res
+        label_scores = {str(item["label"]).lower(): float(item["score"]) for item in scores_list}
+        ai_prob = label_scores.get("chatgpt", label_scores.get("fake", label_scores.get("ai", 0.0)))
+        ai_prob = round(ai_prob, 4)
+        return {
+            "status": "EXECUTED",
+            "model_name": model_id,
+            "ai_probability": ai_prob,
+            "is_ai_generated": ai_prob >= 0.5,
+            "scores": label_scores,
+        }
+    except Exception as exc:
+        return {
+            "status": "MODEL_UNAVAILABLE",
+            "model_name": model_id,
+            "is_ai_generated": None,
+            "ai_probability": None,
+            "error": str(exc)[:200],
+        }

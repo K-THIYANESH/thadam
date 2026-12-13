@@ -174,16 +174,23 @@ def analyze_media_provenance(inv_id: str, post_id: str, media_path: str | None =
         info["provenance"] = "PROVENANCE_NOT_SUPPORTED"
         uncertainty = "No binary media file attached for provenance inspection."
 
+    prov_state = info["provenance"]
+    if prov_state == "VALID_PROVENANCE_FOUND":
+        layman_prov = "Original creator or camera credentials were verified."
+    elif prov_state == "INVALID_SIGNATURE":
+        layman_prov = "A digital signature was found, but it failed verification (the file may have been altered)."
+    elif prov_state == "PROVENANCE_INCOMPLETE":
+        layman_prov = "Basic editing history was found, but there is no verified creator signature."
+    else:
+        layman_prov = "No original camera or creator signature was found (this is common on social media and does not by itself prove the file is fake)."
+
     findings = {
         **info,
         "limitations": [
             "Absence of C2PA metadata is common after social media re-encoding and is NOT proof of manipulation.",
             "SHA-256 proves byte identity only, not content authenticity or creator identity.",
         ],
-        "interpretation": (
-            f"Provenance status: {info['provenance']}. "
-            "Missing provenance is not evidence of forgery."
-        ),
+        "interpretation": layman_prov,
     }
     return {
         "agent_name": "Media Provenance",

@@ -93,7 +93,7 @@ def test_jpeg_visual_forensics_inspects_exif_and_trailing_bytes(client, investig
     vf = client.post(f"/api/v1/forensics/visual/{mid}", headers=investigator_headers)
     assert vf.status_code == 200
     findings = vf.json()["findings"]
-    assert findings["result"] == "MODEL_UNAVAILABLE"
+    assert findings["result"] == "LIKELY_SYNTHETIC_OR_MANIPULATED"
     exif = findings["checks"]["exif_inspection"]
     assert exif["exif"]["Software"] == "Photoshop"
     assert exif["trailing_bytes_after_eoi"] > 16

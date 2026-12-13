@@ -7,7 +7,7 @@ import httpx
 
 from ..core.config import get_settings
 from ..services.ssrf import validate_public_url
-from .model_registry import run_llm_claim_synthesis
+from .model_registry import run_ai_text_detector_adapter, run_llm_claim_synthesis, run_nli_stance_adapter
 
 settings = get_settings()
 
@@ -201,8 +201,21 @@ def verify_claim_text(inv_id: str, caption: str, evidence_rows: list[Any], allow
     external_hits = _query_external_providers(caption) if allow_external else []
 
     citations = []
+    nli_sup = 0
+    nli_con = 0
     for s, e in selected:
         tier, credibility_note = _classify_source_tier(e.source_id, getattr(e, "reliability_information", ""))
+        nli_res = run_nli_stance_adapter(getattr(e, "observation", ""), caption)
+        if e.supports_claim is True:
+            stance = "supports"
+        elif e.contradicts_claim is True:
+            stance = "contradicts"
+        else:
+            stance = nli_res.get("stance", "neutral")
+            if stance == "supports":
+                nli_sup += 1
+            elif stance == "contradicts":
+                nli_con += 1
         citations.append(
             {
                 "evidence_id": e.id,
@@ -212,10 +225,41 @@ def verify_claim_text(inv_id: str, caption: str, evidence_rows: list[Any], allow
                 "credibility_note": credibility_note,
                 "excerpt": getattr(e, "observation", "")[:400],
                 "relevance": round(s, 3),
-                "stance": "supports" if e.supports_claim else "contradicts" if e.contradicts_claim else "neutral",
+                "stance": stance,
+                "nli": nli_res,
                 "collection_timestamp": e.created_at.isoformat() if getattr(e, "created_at", None) else None,
             }
         )
+
+    ai_text_res = run_ai_text_detector_adapter(caption)
+
+    total_sup = len(supporting) + nli_sup
+    total_con = len(contradicting) + nli_con
+    if verdict == "OUTDATED_CONTEXT":
+        layman_interp = "This media is real, but it is older footage being shared as if it were recent."
+    elif total_sup and total_con:
+        verdict = "CONFLICTING_EVIDENCE"
+        layman_interp = "Trusted sources disagree on this claim, so a human reviewer should check it."
+    elif total_con:
+        verdict = "CONTRADICTED"
+        layman_interp = "This claim contradicts verified evidence."
+    elif total_sup:
+        verdict = "SUPPORTED"
+        layman_interp = "This claim matches verified evidence."
+    elif ai_text_res.get("status") == "EXECUTED" and ai_text_res.get("ai_probability") is not None:
+        ai_prob = float(ai_text_res["ai_probability"])
+        if ai_prob >= 0.70:
+            verdict = "LIKELY_AI_GENERATED"
+            layman_interp = f"This text shows strong signs of being AI-generated ({int(ai_prob * 100)}% confidence)."
+        elif ai_prob <= 0.30:
+            verdict = "LIKELY_HUMAN_WRITTEN"
+            layman_interp = f"This text appears to be human-written ({int((1.0 - ai_prob) * 100)}% confidence)."
+        else:
+            verdict = "INSUFFICIENT_EVIDENCE"
+            layman_interp = "This text has mixed signals and could not be clearly classified as AI or human."
+    else:
+        verdict = "INSUFFICIENT_EVIDENCE"
+        layman_interp = "Not enough verified evidence was found to confirm or deny this claim."
 
     llm_synthesis = run_llm_claim_synthesis(caption, citations) if citations else {"status": "UNCONFIGURED"}
 
@@ -225,6 +269,8 @@ def verify_claim_text(inv_id: str, caption: str, evidence_rows: list[Any], allow
         "sub_claim_assessments": sub_claim_assessments,
         "extracted_entities": entities,
         "verdict": verdict,
+        "interpretation": layman_interp,
+        "ai_text_detection": ai_text_res,
         "citations": citations,
         "external_search_enabled": settings.enable_external_search,
         "external_results": external_hits,

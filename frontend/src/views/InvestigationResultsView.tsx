@@ -23,8 +23,12 @@ function mapOverallResult(detail: any): { label: string; tone: 'green' | 'amber'
       ? detail.agent_executions
       : [];
   const visualRun = agentRuns.find((a: any) => (a.agent_name || '').toLowerCase().includes('visual'));
+  const claimRun = agentRuns.find((a: any) => (a.agent_name || '').toLowerCase().includes('claim'));
   const visualResult = (visualRun?.findings?.result || '').toUpperCase();
-  const verdict = (detail?.verdict || detail?.assessment || visualResult || '').toUpperCase();
+  const claimVerdict = (claimRun?.findings?.verdict || '').toUpperCase();
+  const rawVerdict = (detail?.verdict || detail?.assessment || '').toUpperCase();
+  const effectiveClaim = claimVerdict && claimVerdict !== 'INSUFFICIENT_EVIDENCE' ? claimVerdict : '';
+  const verdict = (rawVerdict && rawVerdict !== 'INSUFFICIENT_EVIDENCE' ? rawVerdict : effectiveClaim || visualResult || claimVerdict || rawVerdict).toUpperCase();
   const status = (detail?.status || '').toUpperCase();
 
   if (['QUEUED', 'PENDING', 'RUNNING', 'IN_PROGRESS'].includes(status)) {
@@ -34,14 +38,14 @@ function mapOverallResult(detail: any): { label: string; tone: 'green' | 'amber'
       summary: 'THADAM is currently examining your submitted content. You can leave this page and return later.',
     };
   }
-  if (verdict.includes('AUTHENTIC') || verdict.includes('LIKELY_REAL') || verdict.includes('SUPPORTED') || verdict.includes('NO_MANIPULATION_DETECTED')) {
+  if (verdict.includes('AUTHENTIC') || verdict.includes('LIKELY_REAL') || verdict.includes('SUPPORTED') || verdict.includes('NO_MANIPULATION_DETECTED') || verdict.includes('LIKELY_HUMAN_WRITTEN')) {
     return {
       label: 'Evidence supports authenticity.',
       tone: 'green',
       summary: detail?.summary || 'The available checks did not find strong signs of manipulation.',
     };
   }
-  if (verdict.includes('MANIPULATED') || verdict.includes('FAKE') || verdict.includes('SYNTHETIC') || verdict.includes('SUSPICIOUS')) {
+  if (verdict.includes('MANIPULATED') || verdict.includes('FAKE') || verdict.includes('SYNTHETIC') || verdict.includes('SUSPICIOUS') || verdict.includes('LIKELY_AI_GENERATED')) {
     return {
       label: 'Signs of possible manipulation.',
       tone: 'red',
