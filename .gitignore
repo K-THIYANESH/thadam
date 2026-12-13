@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/thadam.db
+uploads/
+backend/uploads/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+.env
+.DS_Store

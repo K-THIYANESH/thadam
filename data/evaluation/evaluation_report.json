@@ -1,0 +1,19 @@
+{
+  "evaluation_type": "synthetic_fixture_integrity_and_coverage",
+  "scenario_count": 10,
+  "account_count": 48,
+  "post_count": 180,
+  "model_metrics": {
+    "accuracy": null,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "reason": "No pretrained manipulation model is configured; no inference predictions exist."
+  },
+  "real_world_accuracy_claim": false,
+  "limitations": [
+    "Synthetic ground truth is not representative of real-world media.",
+    "No model predictions are produced while model adapters are unavailable.",
+    "Fixture coverage is not classifier performance."
+  ]
+}

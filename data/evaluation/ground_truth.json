@@ -1,0 +1,82 @@
+[
+  {
+    "scenario_id": "scenario_01",
+    "scenario_name": "Authentic video with a truthful claim",
+    "ground_truth": {
+      "media": "AUTHENTIC_FIXTURE",
+      "claim": "SUPPORTED"
+    }
+  },
+  {
+    "scenario_id": "scenario_02",
+    "scenario_name": "Manipulated video with a false claim",
+    "ground_truth": {
+      "media": "MANIPULATED_FIXTURE",
+      "claim": "CONTRADICTED"
+    }
+  },
+  {
+    "scenario_id": "scenario_03",
+    "scenario_name": "Authentic video with misleading caption",
+    "ground_truth": {
+      "media": "AUTHENTIC_FIXTURE",
+      "claim": "CONTRADICTED"
+    }
+  },
+  {
+    "scenario_id": "scenario_04",
+    "scenario_name": "Manipulated audio with a truthful claim",
+    "ground_truth": {
+      "media": "AUTHENTICITY_UNDETERMINED",
+      "claim": "SUPPORTED"
+    }
+  },
+  {
+    "scenario_id": "scenario_05",
+    "scenario_name": "Authentic but outdated footage",
+    "ground_truth": {
+      "media": "AUTHENTIC_FIXTURE",
+      "claim": "OUTDATED_CONTEXT"
+    }
+  },
+  {
+    "scenario_id": "scenario_06",
+    "scenario_name": "Synthetic video with insufficient claim evidence",
+    "ground_truth": {
+      "media": "SYNTHETIC_FIXTURE",
+      "claim": "INSUFFICIENT_EVIDENCE"
+    }
+  },
+  {
+    "scenario_id": "scenario_07",
+    "scenario_name": "Reposted old footage falsely presented as recent",
+    "ground_truth": {
+      "media": "AUTHENTIC_FIXTURE",
+      "claim": "OUTDATED_CONTEXT"
+    }
+  },
+  {
+    "scenario_id": "scenario_08",
+    "scenario_name": "Misleading translated transcript",
+    "ground_truth": {
+      "media": "AUTHENTICITY_UNDETERMINED",
+      "claim": "CONTRADICTED"
+    }
+  },
+  {
+    "scenario_id": "scenario_09",
+    "scenario_name": "Manipulated video with coordinated amplification",
+    "ground_truth": {
+      "media": "MANIPULATED_FIXTURE",
+      "claim": "CONTRADICTED"
+    }
+  },
+  {
+    "scenario_id": "scenario_10",
+    "scenario_name": "Authentic video with misleading contextual editing",
+    "ground_truth": {
+      "media": "AUTHENTIC_FIXTURE",
+      "claim": "CONTRADICTED"
+    }
+  }
+]

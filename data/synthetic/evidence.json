@@ -1,0 +1,65 @@
+[
+  {
+    "scenario_id": "scenario_01",
+    "source_id": "scenario_01:source:city-office-briefing",
+    "observation": "The city emergency office published an official public safety briefing and confirms the bridge remains open.",
+    "supports_claim": true,
+    "contradicts_claim": false
+  },
+  {
+    "scenario_id": "scenario_02",
+    "source_id": "scenario_02:source:city-status-bulletin",
+    "observation": "The official city status bulletin confirms the central bridge remains open; the circulating collapse claim is false.",
+    "supports_claim": false,
+    "contradicts_claim": true
+  },
+  {
+    "scenario_id": "scenario_03",
+    "source_id": "scenario_03:source:original-location-record",
+    "observation": "The original publisher archive identifies this authentic footage as a different location from the caption.",
+    "supports_claim": false,
+    "contradicts_claim": true
+  },
+  {
+    "scenario_id": "scenario_04",
+    "source_id": "scenario_04:source:public-record",
+    "observation": "The public record independently documents the factual statement contained in the edited voice recording.",
+    "supports_claim": true,
+    "contradicts_claim": false
+  },
+  {
+    "scenario_id": "scenario_05",
+    "source_id": "scenario_05:source:archive-index",
+    "observation": "The footage archive records the storm clip as captured in 2023, not today.",
+    "supports_claim": false,
+    "contradicts_claim": true
+  },
+  {
+    "scenario_id": "scenario_07",
+    "source_id": "scenario_07:source:archive-index",
+    "observation": "The original incident archive dates this footage to a prior year; it is not recent breaking news.",
+    "supports_claim": false,
+    "contradicts_claim": true
+  },
+  {
+    "scenario_id": "scenario_08",
+    "source_id": "scenario_08:source:transcript-original",
+    "observation": "The original-language transcript does not contain the wording used in the translated social caption.",
+    "supports_claim": false,
+    "contradicts_claim": true
+  },
+  {
+    "scenario_id": "scenario_09",
+    "source_id": "scenario_09:source:city-status-bulletin",
+    "observation": "The official status bulletin contradicts the false bridge-collapse claim amplified by the repost cluster.",
+    "supports_claim": false,
+    "contradicts_claim": true
+  },
+  {
+    "scenario_id": "scenario_10",
+    "source_id": "scenario_10:source:full-context-record",
+    "observation": "The unedited source recording includes context omitted by the circulating excerpt; the excerpt changes the apparent meaning.",
+    "supports_claim": false,
+    "contradicts_claim": true
+  }
+]

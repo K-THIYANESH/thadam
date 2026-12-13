@@ -1,0 +1,42 @@
+[
+  {
+    "scenario_id": "scenario_01",
+    "claim": "A verified public safety briefing was published by the city emergency office."
+  },
+  {
+    "scenario_id": "scenario_02",
+    "claim": "A fabricated clip falsely claims the central bridge has collapsed."
+  },
+  {
+    "scenario_id": "scenario_03",
+    "claim": "Authentic footage is paired with a caption claiming a different location."
+  },
+  {
+    "scenario_id": "scenario_04",
+    "claim": "An edited voice recording accompanies a statement independently documented elsewhere."
+  },
+  {
+    "scenario_id": "scenario_05",
+    "claim": "A real storm video from a prior year is presented as current."
+  },
+  {
+    "scenario_id": "scenario_06",
+    "claim": "A synthetic-looking clip makes a claim for which no reliable evidence is available."
+  },
+  {
+    "scenario_id": "scenario_07",
+    "claim": "An older incident recording is recirculated as breaking news."
+  },
+  {
+    "scenario_id": "scenario_08",
+    "claim": "A translated caption changes the meaning of a documented statement."
+  },
+  {
+    "scenario_id": "scenario_09",
+    "claim": "A manipulated clip spreads through a concentrated repost cluster."
+  },
+  {
+    "scenario_id": "scenario_10",
+    "claim": "Authentic footage is cut to remove context and alter its apparent meaning."
+  }
+]

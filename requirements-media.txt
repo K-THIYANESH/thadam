@@ -1,0 +1,3 @@
+# Optional CPU media inspection dependencies; install only if you need OpenCV frame/face analysis.
+opencv-python-headless>=4.9
+Pillow>=10.0

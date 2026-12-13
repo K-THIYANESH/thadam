@@ -1,0 +1,52 @@
+[
+  {
+    "id": "scenario_01",
+    "name": "Authentic video with a truthful claim",
+    "description": "A verified public safety briefing was published by the city emergency office."
+  },
+  {
+    "id": "scenario_02",
+    "name": "Manipulated video with a false claim",
+    "description": "A fabricated clip falsely claims the central bridge has collapsed."
+  },
+  {
+    "id": "scenario_03",
+    "name": "Authentic video with misleading caption",
+    "description": "Authentic footage is paired with a caption claiming a different location."
+  },
+  {
+    "id": "scenario_04",
+    "name": "Manipulated audio with a truthful claim",
+    "description": "An edited voice recording accompanies a statement independently documented elsewhere."
+  },
+  {
+    "id": "scenario_05",
+    "name": "Authentic but outdated footage",
+    "description": "A real storm video from a prior year is presented as current."
+  },
+  {
+    "id": "scenario_06",
+    "name": "Synthetic video with insufficient claim evidence",
+    "description": "A synthetic-looking clip makes a claim for which no reliable evidence is available."
+  },
+  {
+    "id": "scenario_07",
+    "name": "Reposted old footage falsely presented as recent",
+    "description": "An older incident recording is recirculated as breaking news."
+  },
+  {
+    "id": "scenario_08",
+    "name": "Misleading translated transcript",
+    "description": "A translated caption changes the meaning of a documented statement."
+  },
+  {
+    "id": "scenario_09",
+    "name": "Manipulated video with coordinated amplification",
+    "description": "A manipulated clip spreads through a concentrated repost cluster."
+  },
+  {
+    "id": "scenario_10",
+    "name": "Authentic video with misleading contextual editing",
+    "description": "Authentic footage is cut to remove context and alter its apparent meaning."
+  }
+]
